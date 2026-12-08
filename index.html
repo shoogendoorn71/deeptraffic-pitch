@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="DeepTraffic (NWO-OTP): hybrid physics and AI predictors for road traffic management. Pitch with interactive demos.">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>DeepTraffic Pitch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Layout: one 16:9 slide at a time, title top-left, text column left (38%), visual right (62%), thin footer. TU Delft look: white, cyan accent only. */
+:root{
+  --bg:#ffffff; --fg:#1d1d1b; --muted:#5b6770; --accent:#00A6D6; --accent-ink:#0085ad;
+  --line:#d6dfe5; --panel:#f4f8fa; --navy:#0c2340;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+/* Presentation deck: always light, whatever the viewer's theme. */
+:root{color-scheme:light}
+
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:12px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+*{box-sizing:border-box}
+.deck{width:min(100%,calc((100vh - 24px) * 16 / 9));container-type:inline-size;position:relative}
+.slide{aspect-ratio:16/9;max-width:100%;display:flex;flex-direction:column;padding:3.2cqi 3.6cqi 1.6cqi;border:1px solid var(--line);background:var(--bg)}
+.slide[hidden]{display:none}
+.slide{position:relative}
+.nwo{position:absolute;top:2.2cqi;right:3.6cqi;height:7cqi;width:auto}
+h1{padding-right:8cqi}
+h1{margin:0 0 1.6cqi;font-size:max(20px,2.8cqi);font-weight:700;letter-spacing:-0.01em;line-height:1.15;text-wrap:balance}
+h1 small{display:block;font-weight:400;color:var(--muted);font-size:max(13px,1.45cqi);margin-top:.4cqi}
+.cols{display:grid;grid-template-columns:38fr 62fr;gap:3cqi;flex:1;min-height:0}
+.cols>*{min-width:0;min-height:0}
+.text ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.4cqi;font-size:max(13px,1.6cqi);line-height:1.4}
+.text li{padding-left:1.1cqi;border-left:3px solid var(--accent)}
+.text b{font-weight:700}
+.text .who{color:var(--muted)}
+.vis{display:flex;flex-direction:column;gap:.8cqi;font-size:max(12px,1.2cqi)}
+.vis canvas{width:100%;height:auto;display:block;background:transparent}
+.fit{flex:1;min-height:0}.fit canvas{height:100%;object-fit:contain;object-position:left top}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:.6cqi 1.6cqi;color:var(--muted)}
+.ctrl label{display:inline-flex;align-items:center;gap:.5cqi;white-space:nowrap}
+.ctrl input[type=range]{width:12cqi;accent-color:var(--accent)}
+.ctrl input[type=checkbox],.ctrl input[type=radio]{accent-color:var(--accent)}
+.ctrl select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:.2em .4em}
+.ctrl output,.ctrl .val{color:var(--fg);font-variant-numeric:tabular-nums;font-weight:600;min-width:3.2em}
+.readout{display:flex;gap:2.2cqi;font-variant-numeric:tabular-nums;color:var(--muted)}
+.readout b{color:var(--fg);font-weight:600}
+.four{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.6cqi 1.2cqi;flex:1;min-height:0}
+.four figure{margin:0;display:flex;flex-direction:column;gap:.3cqi;min-width:0;min-height:0}
+.four canvas,.two canvas{flex:1;min-height:0;height:100%;object-fit:contain;object-position:left top}
+.four figcaption{display:flex;justify-content:space-between;gap:.5cqi;color:var(--muted)}
+.four figcaption b{color:var(--fg);font-weight:600}
+.four figcaption .err{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqi;flex:1;min-height:0}
+.two figure{margin:0;display:flex;flex-direction:column;gap:.3cqi;min-width:0;min-height:0}
+.two figcaption{color:var(--muted)}.two figcaption b{color:var(--fg);font-weight:600}
+button{font:inherit;font-size:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:.35em .8em;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,.outcome:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* slide 4 */
+.explain{display:grid;grid-template-columns:3fr 2fr;gap:1.2cqi;flex:1;min-height:0}
+.outcomes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8cqi;min-width:0}
+.outcome{display:grid;grid-template-columns:6cqi 1fr;gap:.7cqi;align-items:center;padding:.5cqi;border:1px solid var(--line);background:none;color:var(--fg);text-align:left;cursor:pointer;font:inherit;font-size:inherit;min-width:0}
+.outcome .p{font-size:1.5em;display:block;line-height:1.1}
+.outcome .was{color:var(--muted);font-weight:400;font-size:.85em}
+.outcome canvas{width:100%;height:auto;display:block}
+.outcome[aria-pressed="true"]{background:none;color:var(--fg);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.outcome .bar{height:.5cqi;background:var(--panel);margin-top:.3cqi;position:relative}
+.outcome .bar i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.outcome .p{font-variant-numeric:tabular-nums;font-weight:600}
+.note{border-left:3px solid var(--accent);padding:.4cqi .9cqi;color:var(--fg);line-height:1.4;align-self:start}
+/* slide 1 and 5 media */
+.vis video{width:100%;height:auto;display:block;border:1px solid var(--line);background:#000}
+.strip{display:grid;grid-template-columns:auto 1fr;gap:1.2cqi;align-items:center;min-height:0}
+.strip img{height:9cqi;width:auto;display:block;border:1px solid var(--line)}
+.strip p{margin:0;color:var(--muted);line-height:1.4}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqi;min-height:0}
+.photos figure{margin:0;display:flex;flex-direction:column;gap:.4cqi;min-width:0}
+.photos img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border:1px solid var(--line)}
+.photos figcaption{color:var(--muted);line-height:1.35}.photos figcaption b{color:var(--fg);font-weight:600}
+.twin{border-left:3px solid var(--accent);padding:.3cqi .9cqi;line-height:1.35}
+.logo{height:max(26px,2.6cqi);width:auto;vertical-align:middle;background:#fff;padding:.1em .2em;border-radius:2px;margin-right:.6em}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--line);padding-top:.5cqi;color:var(--muted);font-variant-numeric:tabular-nums}
+.timeline div{position:relative;padding-left:.8cqi;line-height:1.3}
+.timeline div::before{content:"";position:absolute;left:0;top:.35em;width:.5em;height:.5em;border-radius:50%;background:var(--accent)}
+.timeline b{display:block;color:var(--fg);font-weight:600}
+/* footer */
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:1.2cqi;padding-top:.6cqi;border-top:1px solid var(--line);color:var(--muted);font-size:max(11px,1.1cqi)}
+footer .nav{display:flex;gap:.4cqi;align-items:center}
+footer .nav button{padding:.1em .6em;line-height:1.4}
+footer .pp{padding:.1em .7em;line-height:1.4;margin-right:.6em;min-width:4.5em}
+.try{color:var(--fg);line-height:1.35}.try b{color:var(--accent-ink)}
+footer .nav span{min-width:3.5em;text-align:center;font-variant-numeric:tabular-nums}
+.help{color:var(--muted)}
+@media (max-width:760px){
+  body{align-items:flex-start}
+  .deck{width:100%}
+  .slide{aspect-ratio:auto;padding:20px 16px}
+  .cols,.four,.two,.explain,.photos{grid-template-columns:1fr}
+  .strip{grid-template-columns:1fr}.strip img{height:auto;width:100%}
+  .ctrl input[type=range]{width:120px}
+  .outcome{grid-template-columns:80px 1fr}
+  .outcomes{grid-template-columns:1fr}
+  .timeline{grid-template-columns:1fr 1fr}
+  .help{display:none}
+  footer .help{display:inline}
+  .nwo{height:48px;top:14px;right:14px}
+}
+</style>
+</head>
+<body>
+
+
+<div class="deck" id="deck">
+
+<!-- SLIDE 1 -->
+<section class="slide" id="slide-1" aria-label="Slide 1">
+  <img class="nwo" src="nwo.jpg" alt="NWO">
+  <h1>Predicting the Ketheltunnel: what we learned<small>Use case for RWS and NDW, with Arane and d-fine: deep-learning prediction of the A4 corridor, 30 minutes ahead.</small></h1>
+  <div class="cols">
+    <div class="text"><ul>
+      <li><b>The case.</b> A queue reaching the tunnel closes it; the queue moves upstream and the capacity drop costs throughput. Goal: predict 30 minutes ahead so that tunnel metering is not triggered.</li>
+      <li><b>What works.</b> The general patterns: shock waves travelling upstream, the daily peak.</li>
+      <li><b>What fails.</b> Deviating demand and changed capacity (incidents, road works). Exactly where prediction matters.</li>
+      <li><b>DeepTraffic.</b> Theory gives the structure, data fills in what theory does not know. Expected: fewer examples, explainable, robust to works, incidents and measures.</li>
+    </ul></div>
+    <div class="vis">
+      <video src="prediction.mp4" autoplay muted loop playsinline aria-label="Animation of measured speeds next to the recursive 30-minute prediction on the A4"></video>
+      <div class="strip">
+        <img src="kethel.jpg" alt="A4 Ketheltunnel">
+        <p>Measured speeds (left) next to the recursive 30-minute prediction (right), both tubes of the A4 Ketheltunnel, 3 September 2024. Red is congestion. The prediction follows the recurrent pattern but misses what the pattern does not contain.</p>
+      </div>
+    </div>
+  </div>
+  <footer><span><img class="logo" src="logo.png" alt="DeepTraffic"></span><span class="help"><button class="pp" aria-pressed="false">Pause</button> Arrow keys to navigate</span><span class="nav"><button data-nav="-1" aria-label="Previous slide">‹</button><span id="cnt">1 / 5</span><button data-nav="1" aria-label="Next slide">›</button></span></footer>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide" id="slide-2" aria-label="Slide 2" hidden>
+  <img class="nwo" src="nwo.jpg" alt="NWO">
+  <h1>LEARN: hybrid predictors that know traffic physics<small>WP1. Short-term prediction of a corridor from loop data, floating car data and context.</small></h1>
+  <div class="cols">
+    <div class="text"><ul>
+      <li><b>Question.</b> Can a predictor combine physics and data, and be right when one of the two is wrong?</li>
+      <li><b>Methods.</b> Physics-informed neural networks, neural ODEs, residual learning on a flow model, adaptive noise models for the predictability limit.</li>
+      <li><b>Contribution.</b> Predictors that degrade gracefully, with an honest horizon beyond which no model works.</li>
+      <li class="who"><b>Who.</b> PhD 1, start 2027. Copromotor and daily supervisor Marco Rinaldi, promotors Hans van Lint and Serge Hoogendoorn.</li>
+    </ul></div>
+    <div class="vis">
+      <div class="ctrl">
+        <label>Prediction horizon <input type="range" id="h2" min="5" max="30" step="1" value="15"> <output id="h2v">15</output> min</label>
+        <label><input type="checkbox" id="inc2" checked> Incident at minute 20 (unseen in training)</label>
+      </div>
+      <div class="four">
+        <figure><figcaption><b>What happens</b><span>observed up to now, then truth</span></figcaption><canvas id="c2a" width="500" height="300"></canvas></figure>
+        <figure><figcaption><b>Physics model</b><span class="err" id="e2b"></span></figcaption><canvas id="c2b" width="500" height="300"></canvas></figure>
+        <figure><figcaption><b>Data-driven model</b><span class="err" id="e2c"></span></figcaption><canvas id="c2c" width="500" height="300"></canvas></figure>
+        <figure><figcaption><b>Hybrid (DeepTraffic)</b><span class="err" id="e2d"></span></figcaption><canvas id="c2d" width="500" height="300"></canvas></figure>
+      </div>
+      <div class="help">Rolling prediction: all three restart every minute from the same measured state. Error: mean speed error over the horizon.</div>
+      <div class="try"><b>Try this:</b> switch the incident off and on, then stretch the horizon to 30 minutes and compare the errors of the three predictors.</div>
+    </div>
+  </div>
+  <footer><span><img class="logo" src="logo.png" alt="DeepTraffic"></span><span class="help"><button class="pp" aria-pressed="false">Pause</button> Arrow keys to navigate</span><span class="nav"><button data-nav="-1" aria-label="Previous slide">‹</button><span>2 / 5</span><button data-nav="1" aria-label="Next slide">›</button></span></footer>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide" id="slide-3" aria-label="Slide 3" hidden>
+  <img class="nwo" src="nwo.jpg" alt="NWO">
+  <h1>ADAPT: knowing what is happening now, and how sure we are<small>WP2. State estimation and data assimilation that adapt to changing sensors, demand and layout.</small></h1>
+  <div class="cols">
+    <div class="text"><ul>
+      <li><b>Question.</b> What is the traffic state right now, and how do we keep the estimator right when demand, capacity or sensors change?</li>
+      <li><b>Methods.</b> AI-augmented Kalman and ensemble filters, learned demand patterns, transformer estimators fused with a flow model.</li>
+      <li><b>Contribution.</b> Estimators that learn demand and capacity online, adapt to new data sources and rare events, and give calibrated uncertainty.</li>
+      <li class="who"><b>Who.</b> PhD 2, start 2027. Copromotor and daily supervisor Irene Martínez, promotors Hans van Lint and Serge Hoogendoorn.</li>
+    </ul></div>
+    <div class="vis">
+      <div class="ctrl">
+        <label>Loop detectors every <select id="sp3"><option value="4">1 km</option><option value="8" selected>2 km</option><option value="16">4 km</option></select></label>
+        <label><input type="checkbox" id="fcd3"> Floating car data (2% of vehicles)</label>
+        <label><input type="checkbox" id="inc3" checked> Incident</label>
+        <label><input type="radio" name="m3" value="interp"> Data only</label>
+        <label><input type="radio" name="m3" value="model"> Flow model, fixed</label>
+        <label><input type="radio" name="m3" value="adapt" checked> Adaptive flow model</label>
+      </div>
+      <div class="two">
+        <figure><figcaption><b>True state</b>, with loop rows and FCD trajectories</figcaption><canvas id="c3a" width="500" height="400"></canvas></figure>
+        <figure><figcaption><b>Estimate</b>, RMSE <b id="e3"></b> km/h</figcaption><canvas id="c3b" width="500" height="400"></canvas></figure>
+      </div>
+      <div class="readout" id="p3"></div>
+      <div style="display:none">
+      </div>
+      <div class="help">The on-ramp carries 40% more traffic than the model assumes. The fixed model is corrected only at the sensors and drifts in between; the adaptive model learns the ramp inflow and the incident capacity from the mismatch. Grey haze: little information.</div>
+      <div class="try"><b>Try this:</b> set the loops to 4 km, switch between the fixed and the adaptive flow model, then add floating car data.</div>
+    </div>
+  </div>
+  <footer><span><img class="logo" src="logo.png" alt="DeepTraffic"></span><span class="help"><button class="pp" aria-pressed="false">Pause</button> Arrow keys to navigate</span><span class="nav"><button data-nav="-1" aria-label="Previous slide">‹</button><span>3 / 5</span><button data-nav="1" aria-label="Next slide">›</button></span></footer>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide" id="slide-4" aria-label="Slide 4" hidden>
+  <img class="nwo" src="nwo.jpg" alt="NWO">
+  <h1>EXPLAIN: from a prediction to a decision<small>WP3. Explainable, bounded predictions and decision support for traffic managers.</small></h1>
+  <div class="cols">
+    <div class="text"><ul>
+      <li><b>Question.</b> Why does the model predict a breakdown, how confident is it, and which measure changes the outcome?</li>
+      <li><b>Methods.</b> Bifurcation analysis, ensemble prediction, counterfactual simulation of measures, explanations in traffic terms.</li>
+      <li><b>Contribution.</b> Decision support that states its confidence and shows cause and lever, instead of a single trajectory.</li>
+      <li class="who"><b>Who.</b> Postdoc, 24 months, with Hans van Lint and Serge Hoogendoorn. Also builds the data ecosystem (WP4, FEED) with NDW and with Wouter, who takes care of code generation, simulation and the NDW data connection.</li>
+    </ul></div>
+    <div class="vis">
+      <div class="ctrl">
+        <span><b>Forecast for the next hour</b>: three possible futures and how likely they are</span>
+        <label>Expected demand <input type="range" id="d4" min="0.9" max="1.2" step="0.01" value="1.03"> <output id="d4v">1.03</output></label>
+        <button id="rm4" aria-pressed="false">What if we meter the on-ramp?</button>
+      </div>
+      <div class="outcomes" id="out4"></div>
+      <div class="explain">
+        <div class="fit"><canvas id="c4" width="620" height="400"></canvas></div>
+        <div class="note" id="n4">Select an outcome to see why the model expects it.</div>
+      </div>
+      <div class="help">Seven runs with demand uncertainty of ±6%. Why: the cause in traffic terms. How sure: the share of runs. What helps: the what-if shifts the odds.</div>
+      <div class="try"><b>Try this:</b> move expected demand from 0.95 to 1.10 and watch the odds shift, then press the what-if button to see what ramp metering buys.</div>
+    </div>
+  </div>
+  <footer><span><img class="logo" src="logo.png" alt="DeepTraffic"></span><span class="help"><button class="pp" aria-pressed="false">Pause</button> Arrow keys to navigate</span><span class="nav"><button data-nav="-1" aria-label="Previous slide">‹</button><span>4 / 5</span><button data-nav="1" aria-label="Next slide">›</button></span></footer>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide" id="slide-5" aria-label="Slide 5" hidden>
+  <img class="nwo" src="nwo.jpg" alt="NWO">
+  <h1>Use cases and partners<small>Two Rotterdam cases, one simulation environment as their digital twin, and a consortium around NDW and Rijkswaterstaat.</small></h1>
+  <div class="cols">
+    <div class="text"><ul>
+      <li><b>A4 Ketheltunnel.</b> Real-time management: tunnel capacity, incidents, ramp metering, rerouting. Linked to RWS programme OLIVIA.</li>
+      <li><b>A16 Rotterdam.</b> Planning: phasing of the Van Brienenoordbrug works (2029), network effects, route choice.</li>
+      <li><b>Digital twin.</b> One simulation environment of both cases (TUD-SUMO, NDW data). We build it first, in year 1, with Wouter on code generation, simulation and the NDW connection: the testbed for every method.</li>
+      <li><b>Partners.</b> NDW, Argaleo; RWS WVL, WNZ, VCZWN, Arane, Witteveen+Bos; Technolution, Dat.mobility.</li>
+    </ul></div>
+    <div class="vis">
+      <div class="photos">
+        <figure><img src="kethel.jpg" alt="A4 Ketheltunnel"><figcaption><b>A4 Ketheltunnel</b>, real-time: estimation, short-term prediction and decision support with RWS WNZ and VCZWN in OLIVIA.</figcaption></figure>
+        <figure><img src="brienenoord.jpg" alt="Works on the Van Brienenoordbrug"><figcaption><b>A16 Van Brienenoordbrug</b>, planning: what-if simulation of the 2029 works, phasing and route choice with RWS WVL and WNZ.</figcaption></figure>
+      </div>
+      <div class="twin">Both cases live in one simulation environment, the digital twin we build first: every method on the previous slides is tested there before it touches the road.</div>
+      <div class="timeline">
+        <div><b>2027</b>Start, digital twin</div>
+        <div><b>End 2027</b>Digital twin running, go/no-go</div>
+        <div><b>2028</b>First A4 predictors</div>
+        <div><b>2029</b>Midterm, A16 what-if</div>
+        <div><b>2031</b>Theses, decision support</div>
+      </div>
+    </div>
+  </div>
+  <footer><span><img class="logo" src="logo.png" alt="DeepTraffic"></span><span class="help"><button class="pp" aria-pressed="false">Pause</button> Arrow keys to navigate</span><span class="nav"><button data-nav="-1" aria-label="Previous slide">‹</button><span>5 / 5</span><button data-nav="1" aria-label="Next slide">›</button></span></footer>
+</section>
+
+</div>
+
+<script id="engine">
+/* ---------- Cell transmission model (kinematic wave, triangular FD, capacity drop) ---------- */
+const E = {N:60, dx:0.25, dt:0.0025, vf:100, w:20, kj:450, kc:75, Q:7500, T:400,
+  ramp:15, bn:[{cell:25,cap:0.95},{cell:45,cap:0.90}], inc:{cell:35,t0:20,t1:45,cap:0.45}};
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function demandProfile(m){ return 0.58 + 0.24*Math.exp(-(((m-24)/14)**2)); }
+function ctmStep(k, t, o, rnd){
+  const {N,dx,dt,vf,w,kj,kc,Q} = E;
+  const m = t*dt*60;
+  const cap = new Float32Array(N).fill(Q), S=new Float32Array(N), R=new Float32Array(N), f=new Float32Array(N+1);
+  for(const b of o.bn){ let c=Q*b.cap; if(o.capDrop && k[b.cell-1]>kc*1.15) c*=0.9; cap[b.cell]=Math.min(cap[b.cell],c); }
+  if(o.incident && (o.incAlways || (m>=E.inc.t0 && m<E.inc.t1))) cap[E.inc.cell]=Math.min(cap[E.inc.cell], Q*o.incCap);
+  for(let i=0;i<N;i++){ S[i]=Math.min(vf*k[i],cap[i]); R[i]=Math.min(w*(kj-k[i]),cap[i]); }
+  const qin = demandProfile(m)*o.demand*Q*(1+o.noise*(rnd()-0.5));
+  f[0]=Math.min(qin,R[0]);
+  for(let i=0;i<N-1;i++) f[i+1]=Math.min(S[i],R[i+1]);
+  f[N]=S[N-1];
+  const j=E.ramp; const r=0.08*Q*o.ramp; let rin=r; const main=f[j]; const tot=main+r;
+  if(tot>R[j]){ f[j]=R[j]*main/tot; rin=R[j]*r/tot; }
+  const nk = new Float32Array(N);
+  for(let i=0;i<N;i++){ nk[i]=Math.max(0,k[i]+dt/dx*(f[i]-f[i+1]+(i===j?rin:0))); }
+  return nk;
+}
+function simulate(o){
+  o = Object.assign({demand:1, ramp:1, incident:false, incCap:E.inc.cap, capDrop:true, init:null, tStart:0, prefix:null, bn:E.bn, noise:0, seed:1}, o);
+  const K = new Array(E.T+1);
+  if(o.prefix) for(let t=0;t<=o.tStart;t++) K[t]=o.prefix[t];
+  let k = o.init ? Float32Array.from(o.init) : new Float32Array(E.N);
+  if(!K[o.tStart]) K[o.tStart]=Float32Array.from(k);
+  const rnd = mulberry(o.seed);
+  for(let t=o.tStart;t<E.T;t++){ k=ctmStep(k,t,o,rnd); K[t+1]=k; }
+  return K;
+}
+function metrics(K){
+  const {N,dx,dt,vf,kc} = E; let delay=0, maxq=0;
+  for(let t=1;t<K.length;t++){ const k=K[t]; let q=0;
+    for(let i=0;i<N;i++){ if(k[i]>kc*1.15){ q+=dx; const v=Math.min(vf, Math.min(vf*k[i], E.w*(E.kj-k[i]))/Math.max(k[i],1e-6)); delay+=k[i]*dx*dt*(1-v/vf);} }
+    if(q>maxq) maxq=q; }
+  return {delay, maxq};
+}
+function firstCongested(K, cells){ // first time (min) any of the cells is congested
+  for(let t=0;t<K.length;t++) for(const i of cells) if(K[t][i]>E.kc*1.3) return t*E.dt*60;
+  return null;
+}
+</script>
+
+<script>
+/* ---------- drawing ---------- */
+const STOPS=[[0,[120,0,0]],[20,[215,25,28]],[40,[250,150,30]],[60,[250,235,60]],[75,[140,225,120]],[90,[70,190,235]],[100,[40,90,215]],[101,[40,90,215]]];
+function vcol(v){ for(let s=1;s<STOPS.length;s++){ if(v<=STOPS[s][0]){ const [a,ca]=STOPS[s-1],[b,cb]=STOPS[s]; const u=(v-a)/(b-a); return [0,1,2].map(c=>Math.round(ca[c]+(cb[c]-ca[c])*u)); } } return STOPS[STOPS.length-1][1]; }
+function speedAt(k){ if(k<=E.kc) return E.vf; return Math.max(0, E.w*(E.kj-k)/Math.max(k,1e-6)); }
+const LUT=[]; for(let k=0;k<=450;k++) LUT.push(vcol(speedAt(k)));
+const isDark=()=>{const r=document.documentElement;const th=r.getAttribute('data-theme');if(th)return th==='dark';return matchMedia('(prefers-color-scheme: dark)').matches};
+function drawContour(cv, K, opt={}){
+  const ctx=cv.getContext('2d'), W=cv.width, H=cv.height, N=E.N, T=K.length;
+  const mL=opt.labels?96:30, mB=opt.labels?30:18, mR=opt.labels?46:8, mT=6;
+  const pw=W-mL-mR, ph=H-mT-mB;
+  const off=document.createElement('canvas'); off.width=T; off.height=N;
+  const id=off.getContext('2d').createImageData(T,N);
+  const rv=opt.reveal==null?T:Math.min(T,Math.max(0,Math.round(opt.reveal)));
+  for(let t=0;t<T;t++){ const k=K[t]; for(let i=0;i<N;i++){ const c0=LUT[Math.max(0,Math.min(450,Math.round(k[i])))]; const c=t<rv?c0:[Math.round(c0[0]*.3+236*.7),Math.round(c0[1]*.3+240*.7),Math.round(c0[2]*.3+243*.7)]; const p=((N-1-i)*T+t)*4; id.data[p]=c[0];id.data[p+1]=c[1];id.data[p+2]=c[2];id.data[p+3]=255; } }
+  off.getContext('2d').putImageData(id,0,0);
+  ctx.fillStyle='#f8fbfd'; ctx.fillRect(0,0,W,H);
+  ctx.imageSmoothingEnabled=true; ctx.drawImage(off,mL,mT,pw,ph);
+  if(opt.unc){ // uncertainty haze: alpha per cell
+    const U=opt.unc; const ud=off.getContext('2d').createImageData(T,N);
+    for(let t=0;t<T;t++) for(let i=0;i<N;i++){ const p=((N-1-i)*T+t)*4; ud.data[p]=200;ud.data[p+1]=206;ud.data[p+2]=210;ud.data[p+3]=t<rv?Math.round(255*Math.min(.8,U[t][i])):0; }
+    off.getContext('2d').putImageData(ud,0,0); ctx.drawImage(off,mL,mT,pw,ph);
+  }
+  const x=t=>mL+pw*t/(T-1), y=i=>mT+ph*(1-(i+0.5)/N);
+  ctx.save(); ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+  const marks=[[E.ramp,'on-ramp'],[E.bn[0].cell,'bottleneck 1'],[E.bn[1].cell,'bottleneck 2']];
+  if(opt.incident) marks.push([E.inc.cell,'incident']);
+  ctx.font='11px Inter, system-ui, sans-serif'; ctx.fillStyle='#ffffff'; ctx.textBaseline='bottom';
+  for(const [c,l] of marks){ const yy=y(c)-ph/N/2; ctx.beginPath(); ctx.moveTo(mL,yy); ctx.lineTo(mL+pw,yy); ctx.stroke(); if(opt.marks&&!opt.labels) ctx.fillText(l, mL+4, yy-1); }
+  ctx.restore();
+  if(opt.labels) schematic(ctx, marks, y, mT, ph, opt);
+  if(opt.loops){ ctx.save(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.setLineDash([2,3]); ctx.lineWidth=1; for(const c of opt.loops){ const yy=y(c); ctx.beginPath(); ctx.moveTo(mL,yy); ctx.lineTo(mL+pw,yy); ctx.stroke(); } ctx.restore(); }
+  if(opt.traj){ ctx.save(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=0.9; for(const tr of opt.traj){ ctx.beginPath(); let n=0; for(const [t,i] of tr){ if(t>=rv) break; const xx=x(t), yy=y(i); if(n++===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy); } ctx.stroke(); } ctx.restore(); }
+  if(opt.tNow!=null){ const xx=x(opt.tNow); ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xx,mT); ctx.lineTo(xx,mT+ph); ctx.stroke();
+    if(opt.tEnd!=null && opt.tEnd<T-1){ ctx.fillStyle='rgba(248,251,253,.8)'; ctx.fillRect(x(opt.tEnd),mT,mL+pw-x(opt.tEnd),ph); }
+    if(opt.labels){ ctx.fillStyle='#ffffff'; ctx.font='11px Inter, system-ui, sans-serif'; ctx.textBaseline='top'; ctx.fillText('now', xx+3, mT+2); } }
+  // axes
+  ctx.fillStyle='#5b6770'; ctx.font=(opt.labels?'11px':'10px')+' Inter, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
+  const step=opt.labels?10:20; for(let m=0;m<=60;m+=step){ ctx.fillText(m, x(m/(E.dt*60)), mT+ph+3); }
+  if(opt.labels) ctx.fillText('time (min)', mL+pw/2, mT+ph+16);
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  if(!opt.labels) for(let km=0;km<=15;km+=5){ ctx.fillText(km, mL-4, mT+ph*(1-km/15)); }
+  if(opt.labels){ // colour bar
+    const bx=mL+pw+14, bw=10; for(let j=0;j<ph;j++){ const v=100*(1-j/ph); const c=vcol(v); ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`; ctx.fillRect(bx,mT+j,bw,1.5); }
+    ctx.strokeStyle='#5b6770'; ctx.strokeRect(bx+.5,mT+.5,bw,ph); ctx.fillStyle='#5b6770'; ctx.textAlign='left'; ctx.textBaseline='middle'; for(const v of [0,50,100]) ctx.fillText(v, bx+bw+3, mT+ph*(1-v/100)); ctx.save(); ctx.translate(bx+bw+28,mT+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillText('speed (km/h)',0,0); ctx.restore(); }
+  ctx.textAlign='left';
+}
+function schematic(ctx, marks, y, mT, ph, opt){
+  const rx=22; ctx.save(); ctx.strokeStyle='#5b6770'; ctx.fillStyle='#5b6770'; ctx.lineWidth=1.2; ctx.font='10px Inter, system-ui, sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='left';
+  ctx.beginPath(); ctx.moveTo(rx-3,mT+ph); ctx.lineTo(rx-3,mT+6); ctx.moveTo(rx+3,mT+ph); ctx.lineTo(rx+3,mT+6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(rx,mT); ctx.lineTo(rx-6,mT+9); ctx.lineTo(rx+6,mT+9); ctx.closePath(); ctx.fill();
+  ctx.fillText('0 km', rx+9, mT+ph-5); ctx.fillText('15 km', rx+9, mT+16);
+  for(const [c,l] of marks){ const yy=y(c);
+    if(l==='on-ramp'){ ctx.beginPath(); ctx.moveTo(rx-16,yy+16); ctx.lineTo(rx-3,yy+2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(rx-3,yy+2); ctx.lineTo(rx-9,yy+3); ctx.lineTo(rx-5,yy+8); ctx.closePath(); ctx.fill(); }
+    else if(l==='incident'){ ctx.strokeStyle='#c8102e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(rx-5,yy-5); ctx.lineTo(rx+5,yy+5); ctx.moveTo(rx+5,yy-5); ctx.lineTo(rx-5,yy+5); ctx.stroke(); ctx.strokeStyle='#5b6770'; ctx.lineWidth=1.2; }
+    else { ctx.beginPath(); ctx.moveTo(rx-9,yy-5); ctx.lineTo(rx-3,yy); ctx.lineTo(rx-9,yy+5); ctx.moveTo(rx+9,yy-5); ctx.lineTo(rx+3,yy); ctx.lineTo(rx+9,yy+5); ctx.stroke(); }
+    ctx.fillStyle=l==='incident'?'#c8102e':'#5b6770'; ctx.fillText(l, rx+12, yy); ctx.fillStyle='#5b6770'; }
+  ctx.restore();
+}
+const fmt=(v,d=0)=>Number(v).toLocaleString('en',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+/* ---------- playback ---------- */
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STEPS_PER_S=E.T/24; // one hour of traffic in 24 s
+const play={t:0, on:!reduced, last:null, auto:true};
+function pauseToggle(){ play.on=!play.on; syncPP(); }
+for(const id of ['c2a','c2b','c2c','c2d','c3a','c3b','c4']) document.getElementById(id).addEventListener('click',pauseToggle);
+for(const b of document.querySelectorAll('.pp')) b.addEventListener('click',pauseToggle);
+function syncPP(){ for(const b of document.querySelectorAll('.pp')){ b.textContent=play.on?'Pause':'Play'; b.setAttribute('aria-pressed',String(!play.on)); } }
+
+/* ---------- slide 1: video only ---------- */
+function s1(){}
+
+/* ---------- slide 2 ---------- */
+const h2=document.getElementById('h2'), h2v=document.getElementById('h2v'), inc2=document.getElementById('inc2');
+let clim=null, truth2=null, truth2inc=null;
+function climatology(){ if(clim) return clim; const runs=[0.92,0.96,1.0,1.03,0.98].map((d,i)=>simulate({demand:d,seed:10+i,noise:0.1})); clim=new Array(E.T+1); for(let t=0;t<=E.T;t++){ const a=new Float32Array(E.N); for(const r of runs) for(let i=0;i<E.N;i++) a[i]+=r[t][i]/runs.length; clim[t]=a; } return clim; }
+function mae(A,B,t0,t1){ let s=0,n=0; for(let t=t0;t<=t1;t++) for(let i=0;i<E.N;i++){ s+=Math.abs(speedAt(A[t][i])-speedAt(B[t][i])); n++; } return s/n; }
+function s2(reveal){
+  const H=+h2.value; h2v.value=H; const inc=inc2.checked;
+  const truth=inc?(truth2inc||(truth2inc=simulate({demand:0.98, incident:true, seed:3, noise:0.08}))):(truth2||(truth2=simulate({demand:0.98, incident:false, seed:3, noise:0.08})));
+  const minNow=reveal==null?28:Math.max(8,Math.min(46,reveal*E.dt*60));
+  const T0=Math.round(Math.floor(minNow)/(E.dt*60)); // restart every minute
+  const tEnd=Math.min(E.T, T0+Math.round(H/(E.dt*60)));
+  const init=truth[T0];
+  const phys=simulate({demand:1.0, incident:false, capDrop:false, init, tStart:T0, prefix:truth});
+  const C=climatology(); const dd=new Array(E.T+1); for(let t=0;t<=E.T;t++){ if(t<=T0){dd[t]=truth[t];continue;} const a=new Float32Array(E.N); const g=Math.exp(-(t-T0)*E.dt*60/6); for(let i=0;i<E.N;i++) a[i]=C[t][i]+(truth[T0][i]-C[T0][i])*g; dd[t]=a; }
+  const known=inc && minNow>=E.inc.t0+2; // incident detected two minutes after it starts
+  const hyb=simulate({demand:0.98*1.02, incident:known, incCap:E.inc.cap*1.15, capDrop:true, init, tStart:T0, prefix:truth, seed:7, noise:0.04});
+  const o={tNow:T0,tEnd,incident:inc,marks:true,reveal:tEnd};
+  drawContour(document.getElementById('c2a'),truth,{tNow:T0,incident:inc,marks:true,reveal});
+  drawContour(document.getElementById('c2b'),phys,o); drawContour(document.getElementById('c2c'),dd,o); drawContour(document.getElementById('c2d'),hyb,o);
+  document.getElementById('e2b').textContent='error '+fmt(mae(phys,truth,T0,tEnd),1)+' km/h';
+  document.getElementById('e2c').textContent='error '+fmt(mae(dd,truth,T0,tEnd),1)+' km/h';
+  document.getElementById('e2d').textContent='error '+fmt(mae(hyb,truth,T0,tEnd),1)+' km/h';
+}
+h2.addEventListener('input',()=>s2(play.t)); inc2.addEventListener('change',()=>s2(play.t));
+
+/* ---------- slide 3 ---------- */
+const sp3=document.getElementById('sp3'), fcd3=document.getElementById('fcd3'), inc3=document.getElementById('inc3');
+const RAMP_TRUE=1.4;
+function probes(truth, everySteps){ // probe vehicles entering every n steps, moving with the local speed
+  const traj=[], cells=new Array(E.T+1); for(let t=0;t<=E.T;t++) cells[t]=[];
+  for(let t0=0;t0<E.T;t0+=everySteps){ let x=0; const tr=[];
+    for(let t=t0;t<=E.T && x<E.N*E.dx;t++){ const i=Math.min(E.N-1,Math.floor(x/E.dx)); tr.push([t,i]); cells[t].push(i); x+=speedAt(truth[t][i])*E.dt; }
+    traj.push(tr); }
+  return {traj,cells};
+}
+let S3=null, S3key='';
+function compute3(){
+  const sp=+sp3.value, fcd=fcd3.checked, inc=inc3.checked, mode=document.querySelector('input[name=m3]:checked').value;
+  const key=[sp,fcd,inc,mode].join('|'); if(key===S3key) return S3; S3key=key;
+  const truth=simulate({demand:1.0, ramp:RAMP_TRUE, incident:inc, seed:5, noise:0.08});
+  const {traj,cells:fcdCells}=probes(truth, 2);
+  const rnd=mulberry(42), r2=mulberry(9); const est=new Array(E.T+1), unc=new Array(E.T+1), par=new Array(E.T+1);
+  let k=new Float32Array(E.N); let rampEst=1.0, capEst=1.0;
+  const o={demand:1.0, ramp:1.0, incident:true, incAlways:true, incCap:1.0, capDrop:true, bn:E.bn, noise:0};
+  for(let t=0;t<=E.T;t++){
+    const meas=new Array(E.N).fill(null);
+    for(let i=2;i<E.N;i+=sp) meas[i]=truth[t][i]*(1+0.06*(rnd()-0.5));
+    if(fcd) for(const i of fcdCells[t]) meas[i]=truth[t][i]*(1+0.1*(rnd()-0.5));
+    const idx=[]; for(let i=0;i<E.N;i++) if(meas[i]!=null) idx.push(i);
+    let e;
+    if(mode==='interp'){ e=new Float32Array(E.N); for(let i=0;i<E.N;i++){ let lo=null,hi=null; for(const j of idx){ if(j<=i) lo=j; if(j>=i && hi===null) hi=j; } if(lo===null&&hi===null) e[i]=0; else if(lo===null) e[i]=meas[hi]; else if(hi===null) e[i]=meas[lo]; else if(lo===hi) e[i]=meas[lo]; else e[i]=meas[lo]+(meas[hi]-meas[lo])*(i-lo)/(hi-lo); } }
+    else {
+      o.ramp=mode==='adapt'?rampEst:1.0; o.incCap=mode==='adapt'?capEst:1.0;
+      e=t===0?new Float32Array(E.N):ctmStep(k,t-1,o,r2);
+      if(mode==='adapt' && t>0){ // learn parameters from the innovation
+        let sr=0,nr=0,sc=0,nc=0;
+        for(const j of idx){ const d=meas[j]-e[j]; if(j>E.ramp && j<E.bn[0].cell && e[j]<E.kc*1.5){ sr+=d; nr++; } if(j>=E.inc.cell-6 && j<E.inc.cell){ sc+=d; nc++; } }
+        if(nr){ rampEst=Math.max(0,Math.min(3, rampEst+0.004*sr/nr)); }
+        if(nc){ capEst=Math.max(0.2,Math.min(1, capEst-0.0025*sc/nc + (sc/nc<2?0.002:0))); }
+      }
+      for(const j of idx){ const d=meas[j]-e[j]; e[j]+=0.85*d; for(let s=1;s<=3;s++){ const g=0.85*Math.pow(0.5,s); if(j-s>=0&&meas[j-s]==null) e[j-s]+=g*d; if(j+s<E.N&&meas[j+s]==null) e[j+s]+=g*d; } }
+      for(let i=0;i<E.N;i++) e[i]=Math.max(0,Math.min(E.kj,e[i]));
+    }
+    const u=new Float32Array(E.N); for(let i=0;i<E.N;i++){ let dmin=99; for(const j of idx) dmin=Math.min(dmin,Math.abs(i-j)); u[i]=Math.min(1,dmin*E.dx/(mode==='interp'?3:mode==='model'?4:6)); }
+    est[t]=e; unc[t]=u; par[t]=[rampEst,capEst]; k=e;
+  }
+  const loops=[]; for(let i=2;i<E.N;i+=sp) loops.push(i);
+  return S3={truth,est,unc,par,traj,loops,mode,inc,fcd};
+}
+function s3(reveal){
+  const S=compute3(); const rv=reveal==null?E.T+1:Math.round(reveal); const tEnd=Math.min(E.T,Math.max(1,rv));
+  let s=0,n=0; for(let t=0;t<tEnd;t++) for(let i=0;i<E.N;i++){ s+=(speedAt(S.est[t][i])-speedAt(S.truth[t][i]))**2; n++; }
+  drawContour(document.getElementById('c3a'),S.truth,{incident:S.inc,marks:true,loops:S.loops,traj:S.fcd?S.traj:null,reveal});
+  drawContour(document.getElementById('c3b'),S.est,{unc:S.unc,incident:S.inc,marks:true,reveal});
+  document.getElementById('e3').textContent=fmt(Math.sqrt(s/n),1);
+  const [re,ce]=S.par[tEnd]; const trueR=fmt(0.08*E.Q*RAMP_TRUE), modelR=fmt(0.08*E.Q*(S.mode==='adapt'?re:1));
+  const m=tEnd*E.dt*60; const incNow=S.inc && m>=E.inc.t0 && m<E.inc.t1;
+  let txt=`<span>Minute <b>${fmt(m)}</b></span><span>On-ramp inflow: true <b>${trueR}</b> veh/h, `+(S.mode==='interp'?'not modelled':`model <b>${modelR}</b>${S.mode==='model'?' (fixed)':' (learned)'}`)+'</span>';
+  if(S.inc) txt+=`<span>Capacity at incident: true <b>${incNow?fmt(E.inc.cap*100):100}%</b>, `+(S.mode==='adapt'?`learned <b>${fmt(ce*100)}%</b>`:S.mode==='model'?'model <b>100%</b> (fixed)':'not modelled')+'</span>';
+  document.getElementById('p3').innerHTML=txt;
+}
+for(const el of [sp3,fcd3,inc3,...document.querySelectorAll('input[name=m3]')]) el.addEventListener('change',()=>s3(play.t));
+
+/* ---------- slide 4 ---------- */
+const d4=document.getElementById('d4'), d4v=document.getElementById('d4v'), rm4=document.getElementById('rm4'), out4=document.getElementById('out4'), n4=document.getElementById('n4');
+let sel4='queue', rep4=null, key4='';
+const OUT={free:'Free flow', queue:'Queue at bottleneck 2', spill:'Spillback past bottleneck 1'};
+function classify(K){ const up=[],mid=[]; for(let i=0;i<E.bn[0].cell;i++) up.push(i); for(let i=E.bn[0].cell;i<E.bn[1].cell;i++) mid.push(i); if(firstCongested(K,up)!=null) return 'spill'; if(firstCongested(K,mid)!=null) return 'queue'; return 'free'; }
+function ensemble(d, ramp){ const fac=[-0.06,-0.04,-0.02,0,0.02,0.04,0.06]; const runs=fac.map((f,i)=>{ const K=simulate({demand:d*(1+f), ramp, seed:20+i, noise:0.05}); return {K,cls:classify(K),f}; }); const g={free:[],queue:[],spill:[]}; for(const r of runs) g[r.cls].push(r); return g; }
+function s4(reveal){
+  const d=+d4.value; d4v.value=d.toFixed(2); const rm=rm4.getAttribute('aria-pressed')==='true';
+  const key=d+'|'+rm+'|'+sel4;
+  if(key!==key4){ key4=key;
+    const base=ensemble(d,1), groups=rm?ensemble(d,0.5):base;
+    if(!groups[sel4].length){ sel4=['queue','spill','free'].find(c=>groups[c].length); key4=d+'|'+rm+'|'+sel4; }
+    out4.innerHTML='';
+    for(const c of ['free','queue','spill']){ const g=groups[c]; const p=g.length/7, p0=base[c].length/7;
+      const b=document.createElement('button'); b.className='outcome'; b.setAttribute('aria-pressed',String(c===sel4)); b.dataset.c=c;
+      b.innerHTML=`<canvas width="140" height="90"></canvas><div><span class="p">${Math.round(p*100)}%${rm?` <span class="was">was ${Math.round(p0*100)}%</span>`:''}</span>${OUT[c]}<div class="bar"><i style="width:${p*100}%"></i></div></div>`;
+      const cv=b.querySelector('canvas'); if(g.length){ drawContour(cv,g[Math.floor(g.length/2)].K,{}); } else { const x=cv.getContext('2d'); x.fillStyle='#f8fbfd'; x.fillRect(0,0,140,90); x.fillStyle='#9aa7b0'; x.font='11px Inter, system-ui, sans-serif'; x.textAlign='center'; x.fillText('no run',70,48); }
+      b.addEventListener('click',()=>{ sel4=c; s4(play.t); }); out4.appendChild(b); }
+    const g=groups[sel4]; rep4=g[Math.floor(g.length/2)].K;
+    const bn2=E.bn[1].cell, bn1=E.bn[0].cell; const mid=[]; for(let i=bn1;i<bn2;i++) mid.push(i); const up=[]; for(let i=0;i<bn1;i++) up.push(i);
+    const tb=firstCongested(rep4,mid), ts=firstCongested(rep4,up);
+    const cap2=fmt(E.Q*E.bn[1].cap), disc=fmt(E.Q*E.bn[1].cap*0.9);
+    let txt;
+    if(sel4==='free') txt=`Why: inflow stays below the capacity of bottleneck 2 (${cap2} veh/h), so the on-ramp merge is absorbed. How sure: ${g.length} of 7 runs; the closest run is ${fmt(Math.abs(Math.min(...g.map(r=>r.f)))*100)}% below expected demand, so the margin is thin.`;
+    else if(sel4==='queue') txt=`Why: demand plus on-ramp inflow exceeds bottleneck 2 around minute ${fmt(tb)}; after breakdown the discharge drops 10% to ${disc} veh/h, so the queue stays until demand falls below that. How sure: ${g.length} of 7 runs. What helps: less inflow before minute ${fmt(Math.max(0,tb-8))}.`;
+    else txt=`Why: bottleneck 2 breaks down around minute ${fmt(tb)}; the queue grows upstream and passes bottleneck 1 around minute ${fmt(ts)}, after which the two act as one and the on-ramp is blocked. How sure: ${g.length} of 7 runs. What helps: ramp metering or rerouting before minute ${fmt(Math.max(0,tb-8))}.`;
+    if(rm) txt+=' This is the what-if with the on-ramp metered to half its inflow.';
+    n4.textContent=txt; }
+  drawContour(document.getElementById('c4'),rep4,{labels:true,reveal});
+}
+d4.addEventListener('input',()=>s4(play.t));
+rm4.addEventListener('click',()=>{ rm4.setAttribute('aria-pressed', rm4.getAttribute('aria-pressed')==='true'?'false':'true'); s4(play.t); });
+
+/* ---------- slide 5: static ---------- */
+function s5(){}
+
+/* ---------- navigation and animation loop ---------- */
+const slides=[...document.querySelectorAll('.slide')]; let cur=0;
+const draw=[s1,s2,s3,s4,s5];
+function show(i){ cur=Math.max(0,Math.min(slides.length-1,i)); slides.forEach((s,j)=>s.hidden=j!==cur); const v=document.querySelector('video'); if(v){ if(cur===0){ v.currentTime=0; v.play().catch(()=>{}); } else v.pause(); } play.t=0; play.on=!reduced; syncPP(); const name='slide-'+(cur+1); if(location.hash!=='#'+name){ try{ history.replaceState(null,'','#'+name);}catch(e){} } draw[cur](reduced?null:0); }
+document.addEventListener('keydown',e=>{ if(e.target.matches('input,select,textarea')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')) return; if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ show(cur+1); e.preventDefault(); } if(e.key==='ArrowLeft'||e.key==='PageUp'){ show(cur-1); e.preventDefault(); } if(e.key==='Home') show(0); if(e.key==='End') show(slides.length-1); if(e.key==='p'||e.key==='P') pauseToggle(); });
+for(const b of document.querySelectorAll('[data-nav]')) b.addEventListener('click',()=>show(cur+ +b.dataset.nav));
+function fromHash(){ const m=/^#slide-(\d)$/.exec(location.hash); show(m?+m[1]-1:0); }
+window.addEventListener('hashchange',fromHash);
+function frame(ts){
+  if(play.last==null) play.last=ts; const dt=Math.min(0.1,(ts-play.last)/1000); play.last=ts;
+  if(play.on && !reduced){
+    play.t+=dt*STEPS_PER_S;
+    if(play.t>E.T+30){ play.t=0; }
+    draw[cur](Math.min(E.T+1,play.t));
+  }
+  requestAnimationFrame(frame);
+}
+fromHash();
+requestAnimationFrame(frame);
+</script>
+
+</body>
+</html>
