@@ -145,7 +145,7 @@ footer .nav span{min-width:3.5em;text-align:center;font-variant-numeric:tabular-
   <h1>LEARN: hybrid predictors that know traffic physics<small>WP1. Short-term prediction of a corridor from loop data, floating car data and context.</small></h1>
   <div class="cols">
     <div class="text"><ul>
-      <li><b>Question.</b> Can a predictor combine physics and data, and be right when one of the two is wrong?</li>
+      <li><b>Question.</b> Can a predictor combine physics and data, and be right when one of the two is wrong? Here: a busy morning with a recurrent queue, with or without an incident on top.</li>
       <li><b>Methods.</b> Physics-informed neural networks, neural ODEs, residual learning on a flow model, adaptive noise models for the predictability limit.</li>
       <li><b>Contribution.</b> Predictors that degrade gracefully, with an honest horizon beyond which no model works.</li>
       <li class="who"><b>Who.</b> PhD 1, start 2027. Copromotor and daily supervisor Marco Rinaldi, promotors Hans van Lint and Serge Hoogendoorn.</li>
@@ -384,11 +384,11 @@ function s1(){}
 /* ---------- slide 2 ---------- */
 const h2=document.getElementById('h2'), h2v=document.getElementById('h2v'), inc2=document.getElementById('inc2');
 let clim=null, truth2=null, truth2inc=null;
-function climatology(){ if(clim) return clim; const runs=[0.92,0.96,1.0,1.03,0.98].map((d,i)=>simulate({demand:d,seed:10+i,noise:0.1})); clim=new Array(E.T+1); for(let t=0;t<=E.T;t++){ const a=new Float32Array(E.N); for(const r of runs) for(let i=0;i<E.N;i++) a[i]+=r[t][i]/runs.length; clim[t]=a; } return clim; }
+function climatology(){ if(clim) return clim; const runs=[1.0,1.03,1.07,1.05,1.02].map((d,i)=>simulate({demand:d,seed:10+i,noise:0.1})); clim=new Array(E.T+1); for(let t=0;t<=E.T;t++){ const a=new Float32Array(E.N); for(const r of runs) for(let i=0;i<E.N;i++) a[i]+=r[t][i]/runs.length; clim[t]=a; } return clim; }
 function mae(A,B,t0,t1){ let s=0,n=0; for(let t=t0;t<=t1;t++) for(let i=0;i<E.N;i++){ s+=Math.abs(speedAt(A[t][i])-speedAt(B[t][i])); n++; } return s/n; }
 function s2(reveal){
   const H=+h2.value; h2v.value=H; const inc=inc2.checked;
-  const truth=inc?(truth2inc||(truth2inc=simulate({demand:0.98, incident:true, seed:3, noise:0.08}))):(truth2||(truth2=simulate({demand:0.98, incident:false, seed:3, noise:0.08})));
+  const D2=1.07; const truth=inc?(truth2inc||(truth2inc=simulate({demand:D2, incident:true, seed:3, noise:0.08}))):(truth2||(truth2=simulate({demand:D2, incident:false, seed:3, noise:0.08})));
   const minNow=reveal==null?28:Math.max(8,Math.min(46,reveal*E.dt*60));
   const T0=Math.round(Math.floor(minNow)/(E.dt*60)); // restart every minute
   const tEnd=Math.min(E.T, T0+Math.round(H/(E.dt*60)));
@@ -396,7 +396,7 @@ function s2(reveal){
   const phys=simulate({demand:1.0, incident:false, capDrop:false, init, tStart:T0, prefix:truth});
   const C=climatology(); const dd=new Array(E.T+1); for(let t=0;t<=E.T;t++){ if(t<=T0){dd[t]=truth[t];continue;} const a=new Float32Array(E.N); const g=Math.exp(-(t-T0)*E.dt*60/6); for(let i=0;i<E.N;i++) a[i]=C[t][i]+(truth[T0][i]-C[T0][i])*g; dd[t]=a; }
   const known=inc && minNow>=E.inc.t0+2; // incident detected two minutes after it starts
-  const hyb=simulate({demand:0.98*1.02, incident:known, incCap:E.inc.cap*1.15, capDrop:true, init, tStart:T0, prefix:truth, seed:7, noise:0.04});
+  const hyb=simulate({demand:D2*0.97, incident:known, incCap:E.inc.cap*1.15, capDrop:true, init, tStart:T0, prefix:truth, seed:7, noise:0.04});
   const o={tNow:T0,tEnd,incident:inc,marks:true,reveal:tEnd};
   drawContour(document.getElementById('c2a'),truth,{tNow:T0,incident:inc,marks:true,reveal});
   drawContour(document.getElementById('c2b'),phys,o); drawContour(document.getElementById('c2c'),dd,o); drawContour(document.getElementById('c2d'),hyb,o);
